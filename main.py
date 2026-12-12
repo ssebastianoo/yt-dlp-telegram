@@ -146,7 +146,7 @@ def youtube_url_validation(url):
 
 def is_allowed_domain(url):
     """
-    Check if URL belongs to allowed domains: YouTube, TikTok, Instagram, Twitter/X, Bluesky
+    Check if URL belongs to allowed domains: YouTube, TikTok, Instagram, Twitter/X, Bluesky, Twitch
     """
 
     try:
@@ -166,7 +166,7 @@ def is_allowed_domain(url):
 def test(message):
     bot.reply_to(
         message,
-        "*Send me a video link* and I'll download it for you (works with *YouTube*, *TikTok*, *Instagram*, *Twitter*, and *Bluesky*).\n\n"
+        "*Send me a video link* and I'll download it for you (works with *YouTube*, *TikTok*, *Instagram*, *Twitter*, *Bluesky*, and *Twitch*).\n\n"
         "*Commands*\n"
         "/start - Get started and show usage help\n"
         "/help - Show usage help\n"
@@ -228,7 +228,7 @@ def _validate_url(message, url: str, image: bool = False) -> bool:
     if not is_allowed_domain(url):
         bot.reply_to(
             message,
-            "Invalid URL. Only YouTube, TikTok, Instagram, Twitter and Bluesky links are supported.",
+            "Invalid URL. Only YouTube, TikTok, Instagram, Twitter, Bluesky and Twitch links are supported.",
         )
         return False
 
@@ -354,8 +354,9 @@ def _select_format(ctx: dict):
     elif unknown:
         yield max(unknown, key=rank)[1][1]
     else:
-        # Everything is too big: pick the smallest so yt-dlp aborts with a clear reason
-        yield min(candidates, key=lambda c: c[0] or 0)[1]
+        # Everything is too big. Don't download anything: downloaders like ffmpeg (used
+        # for HLS, e.g. Twitch VODs) don't enforce max_filesize while downloading.
+        raise DownloadCancelled("File too large")
 
 
 def _get_downloaded_file(info: Any) -> dict:
@@ -635,6 +636,9 @@ def _perform_download(
         "progress_hooks": [_make_progress_hook(message, msg)],
         "max_filesize": max_filesize,
         "socket_timeout": 30,
+        # estimate sizes of HLS/DASH formats from bitrate * duration, otherwise they
+        # have unknown size and bypass the limit (e.g. Twitch VODs)
+        "compat_opts": {"manifest-filesize-approx"},
         "postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3"}]
         if audio
         else [],
