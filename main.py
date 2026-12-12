@@ -354,8 +354,9 @@ def _select_format(ctx: dict):
     elif unknown:
         yield max(unknown, key=rank)[1][1]
     else:
-        # Everything is too big: pick the smallest so yt-dlp aborts with a clear reason
-        yield min(candidates, key=lambda c: c[0] or 0)[1]
+        # Everything is too big. Don't download anything: downloaders like ffmpeg (used
+        # for HLS, e.g. Twitch VODs) don't enforce max_filesize while downloading.
+        raise DownloadCancelled("File too large")
 
 
 def _get_downloaded_file(info: Any) -> dict:
@@ -635,6 +636,9 @@ def _perform_download(
         "progress_hooks": [_make_progress_hook(message, msg)],
         "max_filesize": max_filesize,
         "socket_timeout": 30,
+        # estimate sizes of HLS/DASH formats from bitrate * duration, otherwise they
+        # have unknown size and bypass the limit (e.g. Twitch VODs)
+        "compat_opts": {"manifest-filesize-approx"},
         "postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3"}]
         if audio
         else [],
