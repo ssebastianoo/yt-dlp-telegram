@@ -146,7 +146,7 @@ def youtube_url_validation(url):
 
 def is_allowed_domain(url):
     """
-    Check if URL belongs to allowed domains: YouTube, TikTok, Instagram, Twitter/X, Bluesky
+    Check if URL belongs to allowed domains: YouTube, TikTok, Instagram, Twitter/X, Bluesky, Twitch
     """
 
     try:
@@ -166,7 +166,7 @@ def is_allowed_domain(url):
 def test(message):
     bot.reply_to(
         message,
-        "*Send me a video link* and I'll download it for you (works with *YouTube*, *TikTok*, *Instagram*, *Twitter*, and *Bluesky*).\n\n"
+        "*Send me a video link* and I'll download it for you (works with *YouTube*, *TikTok*, *Instagram*, *Twitter*, *Bluesky*, and *Twitch*).\n\n"
         "*Commands*\n"
         "/start - Get started and show usage help\n"
         "/help - Show usage help\n"
@@ -228,7 +228,7 @@ def _validate_url(message, url: str, image: bool = False) -> bool:
     if not is_allowed_domain(url):
         bot.reply_to(
             message,
-            "Invalid URL. Only YouTube, TikTok, Instagram, Twitter and Bluesky links are supported.",
+            "Invalid URL. Only YouTube, TikTok, Instagram, Twitter, Bluesky and Twitch links are supported.",
         )
         return False
 

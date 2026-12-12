@@ -7,6 +7,7 @@ A Telegram bot that downloads media on Telegram using [yt-dlp](https://github.co
 - Instagram
 - Twitter / X
 - Bluesky
+- Twitch (VODs and clips, subject to the file size limit)
 
 > Public bot: [@SatoruBot](https://t.me/SatoruBot)
 
